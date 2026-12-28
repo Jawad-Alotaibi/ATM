@@ -7,16 +7,6 @@
 using namespace std;
 using namespace StringLibrary;
 
-const string clientsFileName = "clients.txt";
-// stClient currentClient;
-
-void ShowMainMenue();
-void LoginScreen();
-void ShowQuickWithDrawScreen();
-void ShowNormalWithDrawScreen();
-void ShowDepositScreen();
-void getBackToMenuScreen();
-
 struct stClient
 {
     string accountNumber;
@@ -27,7 +17,16 @@ struct stClient
     bool markForDelete = false;
 };
 
+void ShowMainMenue();
+void LoginScreen();
+void ShowQuickWithDrawScreen();
+void ShowNormalWithDrawScreen();
+void ShowDepositScreen();
+void getBackToMenuScreen();
+bool DepositBalanceToClientByAccountNumber(string accountNumber, double amount, vector<stClient> &vClients);
+
 stClient currentClient;
+const string clientsFileName = "clients.txt";
 
 enum enMainMenuATM
 {
@@ -131,17 +130,23 @@ vector<stClient> LoadClientsFromFile(string FileName)
     return vClients;
 }
 
-bool FindClientByAccountNumber(string accountNumber, vector<stClient> vClients)
+bool FindClientByAccountNumberAndPinCode(string accountNumber, string pinCode, stClient &currentClient)
 {
+    vector<stClient> vClients = LoadClientsFromFile(clientsFileName);
     for (stClient &client : vClients)
     {
-        if (client.accountNumber == accountNumber)
+        if (client.accountNumber == accountNumber && client.pinCode == pinCode)
         {
             currentClient = client;
             return true;
         }
     }
     return false;
+}
+
+bool LoadClientInfo(string accountNumber, string pinCode)
+{
+    return FindClientByAccountNumberAndPinCode(accountNumber, pinCode, currentClient) ? true : false;
 }
 
 void ClearConsole()
@@ -163,141 +168,73 @@ void SaveClientsToFile(vector<stClient> vClients, string filename)
         file.close();
     }
 }
-void DrawQuickWithDrawMenu()
+
+short GetQuickWithdrawAmount(enQuickWithdraw option)
 {
-    cout << "\t[1] 20\t\t[2] 50\n";
-    cout << "\t[3] 100\t\t[4] 200\n";
-    cout << "\t[5] 400\t\t[6] 600\n";
-    cout << "\t[7] 800\t\t[8] 1000\n";
-    cout << "\t[9] Exit\n";
+    switch (option)
+    {
+
+    case enQuickWithdraw::Twenty:
+        return 20;
+        break;
+    case enQuickWithdraw::Fifty:
+
+        return 50;
+        break;
+    case enQuickWithdraw::Hundred:
+        return 100;
+        break;
+
+    case enQuickWithdraw::TwoHundred:
+        return 200;
+        break;
+
+    case enQuickWithdraw::FourHundred:
+        return 400;
+        break;
+
+    case enQuickWithdraw::SixHundred:
+        return 600;
+        break;
+
+    case enQuickWithdraw::EightHundred:
+        return 800;
+        break;
+    case enQuickWithdraw::Thousand:
+        return 1000;
+        break;
+
+    default:
+        return 0;
+    }
 }
 
 void QuickWithdraw(enQuickWithdraw option)
 {
+    if (option == enQuickWithdraw::Exit)
+    {
+        return;
+    }
+
+    short withDrawAmount = GetQuickWithdrawAmount(option);
+
+    if (withDrawAmount > currentClient.accountBalance)
+    {
+        cout << "The amount exceeds your balance, make another choice\n";
+        cout << "\nPress any key to continue...";
+        cin.ignore();
+        cin.get();
+        ShowQuickWithDrawScreen();
+        return;
+    }
+
     vector<stClient> vClients = LoadClientsFromFile(clientsFileName);
-    switch (option)
+    if (DepositBalanceToClientByAccountNumber(currentClient.accountNumber, withDrawAmount * -1, vClients))
     {
-    case enQuickWithdraw::Twenty:
-        if (currentClient.accountBalance < 20)
-        {
-            cout << "The amount exceeds your balance, make another choice\n";
-            cout << "\nPress any key to continue...";
-            cin.ignore();
-            cin.get();
-            ShowQuickWithDrawScreen();
-            return;
-        }
-        currentClient.accountBalance -= 20;
-        break;
-    case enQuickWithdraw::Fifty:
-        if (currentClient.accountBalance < 50)
-        {
-            cout << "The amount exceeds your balance, make another choice\n";
-            cout << "\nPress any key to continue...";
-            cin.ignore();
-            cin.get();
-            ShowQuickWithDrawScreen();
-            return;
-        }
-        currentClient.accountBalance -= 50;
-        break;
-    case enQuickWithdraw::Hundred:
-        if (currentClient.accountBalance < 100)
-        {
-            cout << "The amount exceeds your balance, make another choice\n";
-            cout << "\nPress any key to continue...";
-            cin.ignore();
-            cin.get();
-            ShowQuickWithDrawScreen();
-            return;
-        }
-        currentClient.accountBalance -= 100;
-        break;
-
-    case enQuickWithdraw::TwoHundred:
-        if (currentClient.accountBalance < 200)
-        {
-            cout << "The amount exceeds your balance, make another choice\n";
-            cout << "\nPress any key to continue...";
-            cin.ignore();
-            cin.get();
-            ShowQuickWithDrawScreen();
-            return;
-        }
-        currentClient.accountBalance -= 200;
-        break;
-
-    case enQuickWithdraw::FourHundred:
-        if (currentClient.accountBalance < 400)
-        {
-            cout << "The amount exceeds your balance, make another choice\n";
-            cout << "\nPress any key to continue...";
-            cin.ignore();
-            cin.get();
-            ShowQuickWithDrawScreen();
-            return;
-        }
-        currentClient.accountBalance -= 400;
-        break;
-
-    case enQuickWithdraw::SixHundred:
-        if (currentClient.accountBalance < 600)
-        {
-            cout << "The amount exceeds your balance, make another choice\n";
-            cout << "\nPress any key to continue...";
-            cin.ignore();
-            cin.get();
-            ShowQuickWithDrawScreen();
-            return;
-        }
-        currentClient.accountBalance -= 600;
-        break;
-
-    case enQuickWithdraw::EightHundred:
-        if (currentClient.accountBalance < 800)
-        {
-            cout << "The amount exceeds your balance, make another choice\n";
-            cout << "\nPress any key to continue...";
-            cin.ignore();
-            cin.get();
-            ShowQuickWithDrawScreen();
-            return;
-        }
-        currentClient.accountBalance -= 800;
-        break;
-    case enQuickWithdraw::Thousand:
-        if (currentClient.accountBalance < 1000)
-        {
-            cout << "The amount exceeds your balance, make another choice\n";
-            cout << "\nPress any key to continue...";
-            cin.ignore();
-            cin.get();
-            ShowQuickWithDrawScreen();
-            return;
-        }
-        currentClient.accountBalance -= 1000;
-        break;
-
-    default:
-        cout << "Invalid Option\n";
-        break;
+        currentClient.accountBalance -= withDrawAmount;
     }
-
-    for (stClient &client : vClients)
-    {
-        if (client.accountNumber == currentClient.accountNumber)
-        {
-            client = currentClient;
-        }
-    }
-
-    SaveClientsToFile(vClients, clientsFileName);
 }
 
-void CheckClientBalance()
-{
-    cout << "\nYour Balance is " << currentClient.accountBalance << endl;
-}
 void SaveClientToFile(stClient client)
 {
     vector<stClient> vClients = LoadClientsFromFile(clientsFileName);
@@ -312,11 +249,28 @@ void SaveClientToFile(stClient client)
 
     SaveClientsToFile(vClients, clientsFileName);
 }
-// check on the condition of negative numbers and withdraw larger than the balance
-void NormalWithdraw(int amount)
+
+int ReadWithDrawAmount()
 {
 
-    if (amount > currentClient.accountBalance)
+    int amount = 0;
+    cout << "Enter an amount multiple of 5's ? ";
+    cin >> amount;
+
+    while (amount % 5 != 0)
+    {
+        cout << "Enter an amount multiple of 5's please? ";
+        cin >> amount;
+    }
+
+    return amount;
+}
+void PerformNormalWithDraw()
+{
+
+    int withDrawAmount = ReadWithDrawAmount();
+
+    if (withDrawAmount > currentClient.accountBalance)
     {
         cout << "The amount exceeds your balance, make another choice.\n";
         cout << "\nPress any key to continue...";
@@ -326,48 +280,75 @@ void NormalWithdraw(int amount)
         return;
     }
 
-    while (amount % 5 != 0)
-    {
-        cout << "Enter an amount multiple of 5's please? ";
-        cin >> amount;
-    }
-
-    char wannaPerformWithdraw = 'n';
-    cout << "Are you sure you want to perform this transaction? y/n ? ";
-    cin >> wannaPerformWithdraw;
-
-    if (toupper(wannaPerformWithdraw) == 'Y')
-    {
-        currentClient.accountBalance -= amount;
-        SaveClientToFile(currentClient);
-        cout << "Done Successfully. New Balance is: " << currentClient.accountBalance << endl;
-    }
-    else
-        cout << "Cannot Withdraw,Contact the Bank to track your issue.";
+    vector<stClient> vClients = LoadClientsFromFile(clientsFileName);
+    DepositBalanceToClientByAccountNumber(currentClient.accountNumber, withDrawAmount * -1, vClients);
+    currentClient.accountBalance -= withDrawAmount;
 }
 
-void DepositMoney(int amount)
+bool DepositBalanceToClientByAccountNumber(string accountNumber, double amount, vector<stClient> &vClients)
 {
-    while (amount < 0)
-    {
-        cout << "Please enter a positive amount to deposit? ";
-        cin >> amount;
-    }
 
     char wannaPerform = 'n';
     cout << "Are you sure you want to perform this transaction? y/n? ";
     cin >> wannaPerform;
 
-    if (toupper(wannaPerform) == 'Y')
+    if (toupper(wannaPerform) != 'Y')
     {
-        currentClient.accountBalance += amount;
-        SaveClientToFile(currentClient);
-        cout << "Done Successfully. New Balance is: " << currentClient.accountBalance << endl;
+        cout << "Sorry The Operation Failed try again\n";
+        return false;
     }
-    else
-        cout << "Transaction dosen't performed successfully\n";
+
+    for (stClient &client : vClients)
+    {
+        if (client.accountNumber == accountNumber)
+        {
+            client.accountBalance += amount;
+            SaveClientsToFile(vClients, clientsFileName);
+            cout << "Done Successfully. New Balance is: " << client.accountBalance << endl;
+            return true;
+        }
+        else
+            cout << "Transaction dosen't performed successfully\n";
+    }
+
+    return false;
 }
 
+short ReadQuickWithdrawOptions() // The Diff between Function and Procedure is that Procedure dosen't return any type
+{
+    short choice = 0;
+
+    while (choice < 1 || choice > 9)
+    {
+        cout << "Choose what to do from [1] to [9]? ";
+        cin >> choice;
+    }
+
+    return choice;
+}
+
+double ReadDepositAmount()
+{
+    double amount = 0;
+    cout << "Enter a positive Deposit Amount? ";
+    cin >> amount;
+
+    while (amount < 0)
+    {
+        cout << "Enter a positive Deposit Amount? ";
+        cin >> amount;
+    }
+
+    return amount;
+}
+void PerformDeposit()
+{
+    double depositAmount = ReadDepositAmount();
+
+    vector<stClient> vClients = LoadClientsFromFile(clientsFileName);
+    DepositBalanceToClientByAccountNumber(currentClient.accountNumber, depositAmount, vClients);
+    currentClient.accountBalance += depositAmount;
+}
 // Screens Here ----------
 
 void ShowQuickWithDrawScreen()
@@ -376,28 +357,14 @@ void ShowQuickWithDrawScreen()
     cout << "---------------------------------------------\n";
     cout << "\tQuick Withdraw Screen\n";
     cout << "---------------------------------------------\n";
-    DrawQuickWithDrawMenu();
+    cout << "\t[1] 20\t\t[2] 50\n";
+    cout << "\t[3] 100\t\t[4] 200\n";
+    cout << "\t[5] 400\t\t[6] 600\n";
+    cout << "\t[7] 800\t\t[8] 1000\n";
+    cout << "\t[9] Exit\n";
     cout << "---------------------------------------------\n";
-    char wannaPerform = 'n';
-
     cout << "Your Balance is " << currentClient.accountBalance << endl;
-
-    enQuickWithdraw option = (enQuickWithdraw)MyInputLibrary::readInRange(1, 8, "Choose what to withdraw from [1] to [8]? ");
-
-    if (option == enQuickWithdraw::Exit)
-    {
-        getBackToMenuScreen();
-        return;
-    }
-
-    cout << "Are You Sure you wanna perform this transaction? y/n ? ";
-    cin >> wannaPerform;
-
-    if (toupper(wannaPerform) == 'Y')
-    {
-        QuickWithdraw(option);
-        cout << "Done Successfully. New Balance is: " << currentClient.accountBalance << endl;
-    }
+    QuickWithdraw((enQuickWithdraw)ReadQuickWithdrawOptions());
 }
 
 void ShowNormalWithDrawScreen()
@@ -406,11 +373,7 @@ void ShowNormalWithDrawScreen()
     cout << "---------------------------------------------\n";
     cout << "\tNormal Withdraw Screen\n";
     cout << "---------------------------------------------\n";
-
-    int amount = 0;
-    cout << "Enter an amount multiple of 5's ? ";
-    cin >> amount;
-    NormalWithdraw(amount);
+    PerformNormalWithDraw();
 }
 
 void ShowDepositScreen()
@@ -418,11 +381,7 @@ void ShowDepositScreen()
     cout << "---------------------------------------------\n";
     cout << "\tDeposit Screen\n";
     cout << "---------------------------------------------\n";
-
-    int amount = 0;
-    cout << "Enter a positive Deposit Amount? ";
-    cin >> amount;
-    DepositMoney(amount);
+    PerformDeposit();
 }
 
 void ShowCheckBalanceScreen()
@@ -430,11 +389,11 @@ void ShowCheckBalanceScreen()
     cout << "---------------------------------------------\n";
     cout << "\tCheck Balance Screen\n";
     cout << "---------------------------------------------\n";
-    CheckClientBalance();
+    cout << "\nYour Balance is " << currentClient.accountBalance << endl;
 }
 
 // Screens Ends Here -----
-void SwitchingBetweenMainMenuScreens(enMainMenuATM option)
+void PerformMainMenuOptions(enMainMenuATM option)
 {
     switch (option)
     {
@@ -459,7 +418,6 @@ void SwitchingBetweenMainMenuScreens(enMainMenuATM option)
         getBackToMenuScreen();
         break;
     case enMainMenuATM::Logout:
-        ClearConsole();
         currentClient = {};
         LoginScreen();
         break;
@@ -470,7 +428,7 @@ void SwitchingBetweenMainMenuScreens(enMainMenuATM option)
     }
 }
 
-void DrawMainMenuOptions()
+void ShowMainMenuOptions()
 {
     clearConsole();
     cout << "---------------------------------------------\n";
@@ -482,43 +440,44 @@ void DrawMainMenuOptions()
     cout << "\t[4] Check Balance.\n";
     cout << "\t[5] Logout.\n";
     cout << "---------------------------------------------\n";
-    enMainMenuATM option = (enMainMenuATM)MyInputLibrary::readInRange(1, 5, "Choose what do you want to do? [1 to 5]? ");
-    SwitchingBetweenMainMenuScreens(option);
+    PerformMainMenuOptions((enMainMenuATM)MyInputLibrary::readInRange(1, 5, "Choose what do you want to do? [1 to 5]? "));
 }
 void getBackToMenuScreen()
 {
     cout << "\nPress any key to get Back to Main Menu...";
     cin.ignore();
     cin.get();
-    DrawMainMenuOptions();
+    ShowMainMenuOptions();
 }
 
 void LoginScreen()
 {
-    cout << "---------------------------------------------\n";
-    cout << "\tLogin Screen\n";
-    cout << "---------------------------------------------\n";
-
     string accountNumber = "";
     string pinCode = "";
-    vector<stClient> vClients = LoadClientsFromFile(clientsFileName);
     bool loginFailed = false;
 
     do
     {
+        ClearConsole();
+        cout << "---------------------------------------------\n";
+        cout << "\tLogin Screen\n";
+        cout << "---------------------------------------------\n";
+
+        if (loginFailed)
+        {
+            cout << "Invalid Account Number/PinCode!\n";
+        }
+
         cout << "Enter Account Number? ";
         cin >> accountNumber;
 
         cout << "Enter Pin? ";
         cin >> pinCode;
 
-        loginFailed = !FindClientByAccountNumber(accountNumber, vClients);
-        if (loginFailed)
-        {
-            cout << "Invalid Account Number/PinCode!\n";
-        }
+        loginFailed = !LoadClientInfo(accountNumber, pinCode);
+
     } while (loginFailed);
-    DrawMainMenuOptions();
+    ShowMainMenuOptions();
 }
 
 int main()
