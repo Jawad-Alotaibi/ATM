@@ -1,4 +1,9 @@
-*          # 1. Ignore everything first
-!*/        # 2. Allow Git to enter subdirectories (needed for .txt below)
-!/*.cpp    # 3. Leading slash = track .cpp in THIS folder only
-!*.txt     # 4. No slash = track .txt in this folder AND all subdirectories
+# 1. Ignore everything first
+*         
+# 2. Allow Git to enter subdirectories (needed for .txt below)
+!*/       
+# 3. Leading slash = track .cpp in THIS folder only
+!/*.cpp    
+!/*.h
+# 4. No slash = track .txt in this folder AND all subdirectories
+!*.txt     
